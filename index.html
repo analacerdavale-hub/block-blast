@@ -1,48 +1,108 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escurinha - Desafio de Blocos e Memória</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container-principal" id="app">
+    <!-- Cabeçalho com título, progresso e botões de controle -->
+    <header class="cabecalho">
+      <div class="titulo-area">
+        <h1>Escurinha</h1>
+        <span class="subtitulo">Memória e Matemática</span>
       </div>
-    </div>
+      <div class="controles-topo">
+        <button type="button" id="btn-tema" class="btn-icone" aria-label="Alternar tema claro ou escuro" title="Mudar tema">
+          🌓 Tema
+        </button>
+      </div>
+    </header>
 
-    <script src="game.js"></script>
-  </body>
+    <!-- Painel de informações da partida -->
+    <section class="painel-status" aria-live="polite">
+      <div class="dado-status">
+        <span class="rotulo">Rodada</span>
+        <strong id="texto-rodada">1 / 10</strong>
+      </div>
+      <div class="dado-status">
+        <span class="rotulo">Pontos</span>
+        <strong id="texto-pontos">0</strong>
+      </div>
+      <div class="dado-status">
+        <span class="rotulo">Fase</span>
+        <strong id="texto-fase">Memorize!</strong>
+      </div>
+    </section>
+
+    <!-- Tela inicial de instruções rápidas -->
+    <section id="tela-inicio" class="cartao-tela">
+      <h2>Como jogar</h2>
+      <p>
+        1. Observe o <strong>buraco no tabuleiro</strong> e a <strong>conta matemática</strong> antes que a luz se apague!
+      </p>
+      <p>
+        2. No escuro, escolha a peça que tem o <strong>formato exato</strong> do buraco e o <strong>resultado certo</strong> da conta.
+      </p>
+      <p>
+        3. Se errar, a rodada recomeça na hora com peças e números diferentes para você pensar de novo!
+      </p>
+      <button type="button" id="btn-iniciar" class="btn-primario">
+        Começar Jogo
+      </button>
+    </section>
+
+    <!-- Área ativa do jogo -->
+    <section id="tela-jogo" class="area-jogo oculto">
+      <!-- Enunciado do desafio atual -->
+      <div class="caixa-desafio" id="caixa-desafio">
+        <p id="texto-instrucao" class="texto-instrucao">Memorize o encaixe e a conta:</p>
+        <div id="visor-conta" class="visor-conta">5 + 3 = ?</div>
+        <div class="barra-tempo-fundo" aria-hidden="true">
+          <div id="barra-tempo" class="barra-tempo-preenchimento"></div>
+        </div>
+      </div>
+
+      <!-- Tabuleiro quadriculado 4x4 -->
+      <div class="tabuleiro-wrapper">
+        <div id="tabuleiro" class="tabuleiro" role="region" aria-label="Tabuleiro de encaixe"></div>
+      </div>
+
+      <!-- Feedback explicando acerto ou erro -->
+      <div id="caixa-feedback" class="caixa-feedback oculto" aria-live="assertive">
+        <p id="texto-feedback"></p>
+        <button type="button" id="btn-continuar" class="btn-secundario">Continuar</button>
+      </div>
+
+      <!-- Opções de peças para escolher -->
+      <div class="area-pecas">
+        <p class="rotulo-pecas" id="rotulo-pecas">Aguarde a luz apagar...</p>
+        <div id="lista-pecas" class="lista-pecas" role="group" aria-label="Peças disponíveis"></div>
+      </div>
+    </section>
+
+    <!-- Tela final de vitória -->
+    <section id="tela-fim" class="cartao-tela oculto">
+      <h2>Parabéns! Você venceu!</h2>
+      <p id="resumo-final">Você completou todas as 10 rodadas no escuro.</p>
+      <div class="placar-final">
+        <div>
+          <span>Pontuação Final</span>
+          <strong id="pontos-finais">100</strong>
+        </div>
+        <div>
+          <span>Tempo Total</span>
+          <strong id="tempo-final">00:00</strong>
+        </div>
+      </div>
+      <button type="button" id="btn-jogar-novamente" class="btn-primario">
+        Jogar Novamente
+      </button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>
